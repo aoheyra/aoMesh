@@ -13,6 +13,15 @@ scenarios, locked rows and thresholds are unchanged; `ao_mesh` is linked into
 one sim test binary instead of thirteen. The nightly gate now runs
 `cargo test --release --all-features --test sim baseline::`.
 
+`cargo bench --features sim --bench routing` runs a seeded routing suite of
+10, 50 and 200 nodes (#118): `ring-10`, and MSH-27's `waypoint-50` and
+`scripted-200` unchanged. It prints delivery ratio, mean latency, overhead,
+duplicate ratio and median wall time, and fails when a quality metric moves
+more than 5% from `benches/routing_baseline.csv`, whose 50- and 200-node rows
+equal the published MSH-27 baseline. A baseline whose header is missing or
+reordered, that lists a scenario twice or holds a non-finite value is rejected.
+`--write-baseline` re-records the file.
+
 Adopt aoIdents IDN-21 (curve25519-dalek 5.1, rand_core 0.10), which clears
 RUSTSEC-2026-0620 and RUSTSEC-2026-0626 for the whole tree. MSRV moves from
 1.85 to 1.87, the floor aoIdents now declares and the one snow 0.10.3 needs.

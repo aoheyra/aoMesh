@@ -1,0 +1,4 @@
+scenario,nodes,delivery_ratio,mean_latency_ms,overhead,duplicate_ratio
+ring-10,10,1.0000,540,10.0000,0.0000
+waypoint-50,50,0.6200,551,125.7742,0.0000
+scripted-200,200,1.0000,561,34.5500,0.0000
