@@ -8,7 +8,7 @@
 
 use ao_idents::{Identity, SealedMessage};
 use ao_mesh::{Header, Packet, PacketClass, derive_msg_id, sign_packet};
-use rand08::{SeedableRng, rngs::StdRng};
+use rand010::{SeedableRng, rngs::StdRng};
 
 /// The header and sealed payload of one delivery candidate, before
 /// signing: exactly what `MeshInput::Submit` needs, and what [`sealed`]

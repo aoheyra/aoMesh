@@ -109,7 +109,7 @@ mod tests {
     use crate::packet::PacketClass;
     use crate::sign::sign_packet;
     use ao_idents::ReplayConfig;
-    use rand08::{SeedableRng, rngs::StdRng};
+    use rand010::{SeedableRng, rngs::StdRng};
 
     const NOW: u64 = 100_000;
 

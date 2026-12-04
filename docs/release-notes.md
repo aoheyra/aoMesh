@@ -71,9 +71,9 @@ Release profile, toolchain `cargo +1.85`, fixed seeds from
 All rows have zero send failures and zero duplicate deliveries. The measured
 line-20 mean latency is 727 ms; the directional gate in `tests/sim_baseline.rs`
 keeps its existing 730 ms ceiling and was not lowered to match the row. The
-table is published in the README, `docs/adr/simulator-baseline.md` and here;
-`tests/release_docs.rs` checks the three copies against the code defaults and
-the same gate values.
+table is published in `docs/adr/simulator-baseline.md` and here;
+`tests/release_docs.rs` checks both copies against the code defaults and the
+same gate values. The README is a scope summary and points to the ADRs.
 
 ## Documentation and test corrections
 
@@ -84,7 +84,7 @@ also required two no-behavior cleanups: `SyncTracker::on_frame` uses
 rustdoc no longer links to the private `expire`. Neither changes packet bytes,
 routing decisions, public API or any value listed above.
 
-`tests/release_docs.rs` now guards the README, ADRs and these notes against
-drift. Fuzz targets live in
+`tests/release_docs.rs` now guards the ADRs and these notes against drift,
+and checks that the README keeps the no-tags rule. Fuzz targets live in
 [aoheyra-fuzz](https://github.com/aoheyra/aoheyra-fuzz); there is no local
 `fuzz/` crate in aoMesh.
