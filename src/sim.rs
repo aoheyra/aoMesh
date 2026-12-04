@@ -39,7 +39,7 @@ use ao_network::{
     SimWorld,
 };
 use rand::{SeedableRng as SeedableRng09, rngs::StdRng as EngineRng};
-use rand08::{SeedableRng as SeedableRng08, rngs::StdRng as SealRng};
+use rand010::{SeedableRng as SeedableRng010, rngs::StdRng as SealRng};
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::task::{Context, Poll, Waker};
 use std::time::Duration;
@@ -3432,7 +3432,7 @@ fn ring_position(i: usize, n: usize, side: i64) -> (i64, i64) {
 
 /// The sender-side seal recipe from ADR-0005, used by the simulator and
 /// available to hosts that need to build a sealed Direct payload.
-fn seal_delivery<R: rand08::RngCore + rand08::CryptoRng>(
+fn seal_delivery<R: rand010::CryptoRng>(
     rng: &mut R,
     sender: &Identity,
     recipient: &Identity,
