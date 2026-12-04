@@ -14,7 +14,7 @@ use ao_network::{
     Transport, TransportCaps, TransportEvent,
 };
 use rand::{SeedableRng, rngs::StdRng};
-use rand08::{SeedableRng as SeedableRng08, rngs::StdRng as StdRng08};
+use rand010::{SeedableRng as SeedableRng010, rngs::StdRng as StdRng010};
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 use std::task::{Context, Poll, Waker};
@@ -97,7 +97,7 @@ impl CaptureTransport {
 struct TestHost {
     handshakes: HashMap<LinkId, HopHandshake>,
     sessions: HopSessions,
-    rng: StdRng08,
+    rng: StdRng010,
 }
 
 impl TestHost {
@@ -105,7 +105,7 @@ impl TestHost {
         Self {
             handshakes: HashMap::new(),
             sessions: HopSessions::new(),
-            rng: StdRng08::seed_from_u64(seed),
+            rng: StdRng010::seed_from_u64(seed),
         }
     }
 }

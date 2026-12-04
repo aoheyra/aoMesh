@@ -85,7 +85,7 @@ jobs:
       - name: checkout
         uses: actions/checkout@v7
       - name: install rust MSRV
-        uses: dtolnay/rust-toolchain@1.85
+        uses: dtolnay/rust-toolchain@1.87
       - name: build default features
         run: cargo build
       - name: build all features

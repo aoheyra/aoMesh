@@ -7,6 +7,15 @@ match exactly (AGENTS.md, section 8).
 
 ## Unreleased
 
+Adopt aoIdents IDN-21 (curve25519-dalek 5.1, rand_core 0.10), which clears
+RUSTSEC-2026-0620 and RUSTSEC-2026-0626 for the whole tree. MSRV moves from
+1.85 to 1.87, the floor aoIdents now declares and the one snow 0.10.3 needs.
+`SealedMessage::seal` is now bounded by rand_core 0.10, so the simulator's and
+tests' deterministic sealing generator moves from rand 0.8 to rand 0.10
+(`rand010`, `std_rng` only). At MSRV 1.87 clippy asks for `is_multiple_of` in
+eight places in `src/sim.rs` and `tests/release_docs.rs`; every divisor there
+is non-zero, so behaviour is unchanged.
+
 MSH-31 brings the written defaults, baseline table and public-parameter
 references in line with the code. The release notes now describe the pre-alpha,
 untagged state; no tags are created or moved. Two no-behavior Rust 1.85 cleanups
