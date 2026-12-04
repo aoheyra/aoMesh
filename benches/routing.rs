@@ -69,7 +69,10 @@ fn bench() -> Result<bool, Box<dyn std::error::Error>> {
     let deviations = compare(&baseline, &measured)?;
     let mut regressions = 0usize;
     println!();
-    println!("scenario,metric,baseline,measured,deviation_pct,verdict");
+    // deviation_pct is empty where the baseline is zero: the relative
+    // change is undefined there, and abs_diff (in the metric's own units)
+    // is what the tolerance is applied to.
+    println!("scenario,metric,baseline,measured,abs_diff,deviation_pct,verdict");
     for d in &deviations {
         let verdict = if d.is_regression(DEFAULT_TOLERANCE) {
             regressions += 1;
@@ -79,13 +82,16 @@ fn bench() -> Result<bool, Box<dyn std::error::Error>> {
         } else {
             "ok"
         };
+        let pct = d
+            .relative_percent()
+            .map_or_else(String::new, |p| format!("{p:.2}"));
         println!(
-            "{},{},{:.4},{:.4},{:.2},{verdict}",
+            "{},{},{:.4},{:.4},{:.4},{pct},{verdict}",
             d.scenario,
             d.metric,
             d.baseline,
             d.measured,
-            d.deviation * 100.0
+            d.absolute(),
         );
     }
     let beyond = deviations

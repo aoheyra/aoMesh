@@ -83,9 +83,14 @@ fn bench_10_is_deterministic_and_matches_its_baseline() {
     for d in &deviations {
         assert!(
             !d.exceeds(DEFAULT_TOLERANCE),
-            "bench-10 {} deviates {:.2} percent from the baseline",
+            "bench-10 {} deviates from the baseline: {:.4} -> {:.4} ({})",
             d.metric,
-            d.deviation * 100.0
+            d.baseline,
+            d.measured,
+            d.relative_percent().map_or_else(
+                || "baseline is zero".to_owned(),
+                |p| format!("{p:.2} percent")
+            ),
         );
     }
     let recorded = baseline().remove(0);

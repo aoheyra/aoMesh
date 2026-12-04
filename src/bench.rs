@@ -206,6 +206,17 @@ pub struct Deviation {
 }
 
 impl Deviation {
+    /// The relative deviation in percent, or `None` when the baseline is
+    /// zero and only the absolute difference is defined.
+    pub fn relative_percent(&self) -> Option<f64> {
+        (self.baseline != 0.0).then_some(self.deviation * 100.0)
+    }
+
+    /// `measured - baseline`, in the metric's own units.
+    pub fn absolute(&self) -> f64 {
+        self.measured - self.baseline
+    }
+
     /// Whether the deviation exceeds `tolerance` in either direction.
     pub fn exceeds(&self, tolerance: f64) -> bool {
         self.deviation.abs() > tolerance
@@ -380,6 +391,20 @@ mod tests {
         let d = deviations(&b, &better);
         assert!(d.iter().any(|d| d.exceeds(DEFAULT_TOLERANCE)));
         assert!(d.iter().all(|d| !d.is_regression(DEFAULT_TOLERANCE)));
+    }
+
+    #[test]
+    fn zero_baseline_has_no_percentage() {
+        let b = row("a", 0.5, 100, 10.0, 0.0);
+        let m = row("a", 0.5, 110, 10.0, 0.02);
+        let d = deviations(&b, &m);
+        let latency = &d[1];
+        assert_eq!(latency.metric, "mean_latency_ms");
+        assert_eq!(latency.relative_percent(), Some(10.0));
+        assert_eq!(latency.absolute(), 10.0);
+        let dup = &d[4];
+        assert_eq!(dup.relative_percent(), None);
+        assert_eq!(dup.absolute(), 0.02);
     }
 
     #[test]
