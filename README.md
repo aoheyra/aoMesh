@@ -64,3 +64,30 @@ cargo +nightly fuzz run <target>                          # centralised in aohey
 ```
 
 Local verification is `cargo test`. Do not run Miri or callgrind locally as a gate. If a command cannot run in your environment, say so plainly; do not skip silently or claim success.
+
+## Release status
+
+The baseline evidence, public defaults and parameter references intended for
+`v0.1.0` are recorded in [the release notes](docs/release-notes.md). aoMesh is
+pre-alpha and untagged; sibling git sources must match exactly.
+
+### Sibling crates
+
+`ao_network` and `ao_idents` are consumed as untagged git sources on their default branches. There are no release tags yet; the first release tags start at `v0.1.0` and all crates will move to them together when they are cut. Cargo treats a tagged source as a different identity from an untagged one, so a downstream crate that depends on these siblings directly must use the same untagged git URLs as aoMesh. Otherwise `Identity`, `LinkId` and `NodeId` become duplicate Rust types across the seam. For local co-development use a `[patch]` override in your own, uncommitted Cargo config; the exact procedure is documented in `docs/local-development.md` (MSH-01).
+
+## Simulator baseline (MSH-27)
+
+Published baseline (Rust stable, release profile, fixed seeds), regenerated
+with `cargo run --release --features sim --example sim_report` and enforced
+by `tests/sim_baseline.rs`. The decision and history are in
+[the simulator baseline ADR](docs/adr/simulator-baseline.md), which also
+describes the `cargo bench --features sim --bench routing` suite.
+
+| Scenario | Nodes | Seed | Delivered / submitted | Delivery ratio | Overhead | Mean / max latency (ms) | Radio bytes | Peak queued bytes |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| `line-20` | 20 | 1297303584 | 20 / 20 | 1.0000 | 9.6500 | 727 / 1200 | 102065 | 550 |
+| `waypoint-50` | 50 | 1297303632 | 31 / 50 | 0.6200 | 125.7742 | 551 / 1200 | 2080893 | 12375 |
+| `community-100` | 100 | 1297303652 | 75 / 80 | 0.9375 | 328.7067 | 676 / 1200 | 13031341 | 33290 |
+| `scripted-200` | 200 | 1297303752 | 100 / 100 | 1.0000 | 34.5500 | 561 / 1200 | 1850727 | 6600 |
+
+`send_failures` and duplicate deliveries are zero in every scenario.
