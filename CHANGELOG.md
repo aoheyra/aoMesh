@@ -7,6 +7,15 @@ match exactly (AGENTS.md, section 8).
 
 ## Unreleased
 
+Issue 109 adds a routing benchmark suite. `cargo bench --features sim --bench
+routing` runs seeded 10-, 50- and 200-node scenarios (`sim::bench_scenarios`;
+the 50- and 200-node rows are the MSH-27 `waypoint-50` and `scripted-200`
+scenarios), measures delivery ratio, latency, overhead and duplicate ratio, and
+compares them with `benches/baseline.csv` through the new `bench` module,
+reporting any deviation beyond 5 percent and failing on a regression. The
+recorded baseline and the new `bench-10` scenario are described in
+`docs/adr/simulator-baseline.md`. No engine behaviour changes.
+
 MSH-31 brings the written defaults, baseline table and public-parameter
 references in line with the code. The release notes now describe the pre-alpha,
 untagged state; no tags are created or moved. Two no-behavior Rust 1.85 cleanups

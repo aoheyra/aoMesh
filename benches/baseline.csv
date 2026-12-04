@@ -1,0 +1,9 @@
+# Routing benchmark baseline (issue 109). Read by benches/routing.rs.
+# waypoint-50 and scripted-200 are the published MSH-27 rows
+# (docs/adr/simulator-baseline.md); bench-10 was recorded with
+# `cargo bench --features sim --bench routing -- --record PATH`.
+# Change these rows only in a reviewed re-baseline with the new numbers.
+scenario,seed,nodes,submitted,delivered,delivery_ratio,mean_latency_ms,max_latency_ms,overhead,duplicate_ratio
+bench-10,1297303562,10,20,6,0.3000,175,300,14.6667,0.0000
+waypoint-50,1297303632,50,50,31,0.6200,551,1200,125.7742,0.0000
+scripted-200,1297303752,200,100,100,1.0000,561,1200,34.5500,0.0000

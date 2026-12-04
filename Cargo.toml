@@ -49,6 +49,12 @@ rand08 = { package = "rand", version = "0.8" }
 # never-panics); same pin as aoNetwork, MIT/Apache-2.0.
 proptest = { version = "1.8", default-features = false, features = ["std"] }
 
+# Routing benchmark suite and MSH-27 baseline comparison (issue 109).
+[[bench]]
+name = "routing"
+harness = false
+required-features = ["sim"]
+
 [[example]]
 name = "mesh_adapter"
 required-features = ["adapter"]

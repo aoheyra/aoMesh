@@ -59,6 +59,7 @@ cargo test --all-features
 cargo deny check
 cargo doc --no-deps --all-features
 cargo run --release --features sim --example sim_report    # simulator report (MSH-27)
+cargo bench --features sim --bench routing                 # benchmark suite vs MSH-27 baseline
 cargo +nightly fuzz run <target>                          # centralised in aoheyra-fuzz
 ```
 

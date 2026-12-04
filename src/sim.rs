@@ -753,6 +753,56 @@ pub fn baseline_scenarios() -> Vec<Scenario> {
     ]
 }
 
+/// Seed of the 10-node bench scenario: `"MSH\0"` as a big-endian `u32`
+/// plus the node count, the convention the MSH-27 seeds follow loosely. It
+/// was fixed before the first run and never searched.
+pub const BENCH_10_SEED: u64 = 0x4D53_4800 + 10;
+
+/// The routing benchmark suite (issue 109): 10, 50 and 200 nodes.
+///
+/// The 50-node and 200-node rows are the MSH-27 `waypoint-50` and
+/// `scripted-200` scenarios, unchanged, so the bench measures exactly what
+/// the published baseline measured. The 10-node row is new: a sparse random
+/// graph under random-waypoint mobility, where most delivery depends on the
+/// mobility closing gaps. aoNetwork's `SimWorld` has no lossy-link model, so
+/// link quality varies only through topology and mobility here.
+///
+/// `benches/routing.rs` runs these and compares them with
+/// `benches/baseline.csv` through [`crate::bench::compare`].
+pub fn bench_scenarios() -> Vec<Scenario> {
+    let mut msh27 = baseline_scenarios();
+    let scripted = msh27.pop();
+    let mut scenarios = vec![Scenario {
+        name: "bench-10",
+        seed: BENCH_10_SEED,
+        nodes: 10,
+        topology: Topology::Random,
+        mobility: Mobility::RandomWaypoint {
+            every: Duration::from_secs(5),
+        },
+        settle: Duration::from_secs(30),
+        run: Duration::from_secs(30),
+        messages: 20,
+        payload_len: 128,
+        traffic: Traffic::Balanced,
+        enforce_budgets: true,
+        enforce_suppression: true,
+        spray: false,
+        receipts: false,
+        route_hint: RouteHintMode::Off,
+        link_hints: None,
+        suppression: SuppressionConfig::default(),
+        presence: false,
+        presence_config: PresenceConfig::default(),
+        directory: None,
+        telemetry: TelemetryConfig::default(),
+        restart: None,
+    }];
+    scenarios.extend(msh27.into_iter().filter(|s| s.name == "waypoint-50"));
+    scenarios.extend(scripted);
+    scenarios
+}
+
 /// MSH-10's fixed flood case: one origin sends as many oversized messages
 /// as all honest nodes together on a static 20-node random graph.
 ///
