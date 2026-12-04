@@ -1,0 +1,48 @@
+name: Valgrind
+
+# Memcheck over the ao_mesh test suite and Callgrind profiles of the engine
+# tests and the MSH-27 baseline gate (#120). Everything runs through
+# .github/scripts/valgrind.sh, so a developer gets the same result locally.
+# Profiles, annotated reports and Memcheck logs are uploaded as artifacts.
+on:
+  schedule:
+    # 05:41 UTC every Wednesday.
+    - cron: '41 5 * * 3'
+  workflow_dispatch:
+
+env:
+  CARGO_TERM_COLOR: always
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aoheyra/aoMesh-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  valgrind:
+    if: github.repository == 'aoheyra/aoMesh'
+    name: Memcheck and Callgrind
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: checkout
+        uses: actions/checkout@v7
+      - name: install rust stable
+        uses: dtolnay/rust-toolchain@stable
+      - name: install valgrind
+        run: sudo apt-get update && sudo apt-get install -y valgrind
+      - name: memcheck and callgrind
+        id: valgrind
+        run: bash .github/scripts/valgrind.sh valgrind-out
+      # Upload whenever the script ran, including when it failed, so its logs
+      # are available; when an earlier setup step failed the script never ran
+      # and there is nothing to upload.
+      - name: upload profiles and logs
+        if: always() && steps.valgrind.outcome != 'skipped'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ao_mesh-valgrind
+          path: valgrind-out/
+          if-no-files-found: error

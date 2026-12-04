@@ -60,6 +60,7 @@ cargo deny check
 cargo doc --no-deps --all-features
 cargo run --release --features sim --example sim_report    # simulator report (MSH-27)
 cargo bench --features sim --bench routing                # 10/50/200-node routing suite, 5% gate (#118)
+bash .github/scripts/valgrind.sh valgrind-out            # Memcheck + Callgrind profiles (#120), Linux only
 cargo +nightly fuzz run <target>                          # centralised in aoheyra-fuzz
 ```
 
