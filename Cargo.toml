@@ -52,6 +52,14 @@ rand010 = { package = "rand", version = "0.10", default-features = false, featur
 # never-panics); same pin as aoNetwork, MIT/Apache-2.0.
 proptest = { version = "1.8", default-features = false, features = ["std"] }
 
+# Seeded 10-, 50- and 200-node routing suite with its 5% baseline gate
+# (#118). A plain binary, not libtest: it times whole simulator runs and
+# compares deterministic metrics, so it needs no bench harness dependency.
+[[bench]]
+name = "routing"
+harness = false
+required-features = ["sim"]
+
 [[example]]
 name = "mesh_adapter"
 required-features = ["adapter"]
