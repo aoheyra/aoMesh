@@ -93,7 +93,8 @@ impl BenchRow {
 /// Why a baseline could not be read or compared.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum BenchError {
-    /// The first non-empty line is not [`CSV_HEADER`].
+    /// The first line that is neither blank nor a `#` comment is not
+    /// [`CSV_HEADER`].
     Header,
     /// A data line has the wrong field count or an unparsable field.
     Line(usize),
