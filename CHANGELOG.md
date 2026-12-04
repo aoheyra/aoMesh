@@ -16,6 +16,17 @@ reporting any deviation beyond 5 percent and failing on a regression. The
 recorded baseline and the new `bench-10` scenario are described in
 `docs/adr/simulator-baseline.md`. No engine behaviour changes.
 
+Raise the MSRV from Rust 1.85 to 1.87 and follow aoIdents IDN-21, which moved
+to `curve25519-dalek 5.1`, `ed25519-dalek 3`, `x25519-dalek 3`, snow 0.10.3
+and `rand_core 0.10`. Together they clear RUSTSEC-2026-0620 and
+RUSTSEC-2026-0626 from `cargo deny check`. aoIdents' sealing APIs now take a
+`rand_core 0.10` `CryptoRng`, so the simulator and test sealing streams move
+from `rand 0.8`'s `StdRng` to `rand 0.10`'s; the engine's own injected RNG
+(`rand_core 0.9`) is unchanged. The CI MSRV job builds with 1.87. Clippy's
+`manual_is_multiple_of` lint applies from 1.87, so eight modulo checks use
+`is_multiple_of`; results are identical for every nonzero divisor. No packet,
+engine or routing behaviour changes.
+
 MSH-31 brings the written defaults, baseline table and public-parameter
 references in line with the code. The release notes now describe the pre-alpha,
 untagged state; no tags are created or moved. Two no-behavior Rust 1.85 cleanups
@@ -385,7 +396,6 @@ Breaking API change before v0.1.0: MeshInput now borrows submission identity and
 payload; MeshEngine::handle returns Result<Vec<MeshOutput>, MeshError>.
 Data is structurally counted, not authenticated or delivered. MSH-07/08/09
 remain separate work.
-
 
 Initial implementation through `MSH-05`: the sans-IO engine
 interface (`MSH-01`), configuration (`MSH-02`), the v1 packet codec
