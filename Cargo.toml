@@ -2,8 +2,9 @@
 name = "ao_mesh"
 version = "0.1.0"
 edition = "2024"
-# MSRV: edition 2024 requires Rust 1.85+. Bump deliberately, never silently.
-rust-version = "1.85"
+# MSRV: 1.87, the oldest Rust that the fixed snow (>= 0.10.2, RUSTSEC-2026-0626)
+# supports; edition 2024 alone needs 1.85. Bump deliberately, never silently.
+rust-version = "1.87"
 description = "Routing and store-and-forward engine for the aoheyra mesh: sans-IO packet forwarding, flood control, store and sync"
 repository = "https://github.com/aoheyra/aoMesh"
 readme = "README.md"

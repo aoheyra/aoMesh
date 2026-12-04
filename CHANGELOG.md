@@ -7,6 +7,16 @@ match exactly (AGENTS.md, section 8).
 
 ## Unreleased
 
+MSRV moves from 1.85 to 1.87 so the resolver can pick snow 0.10.2 or later,
+which fixes RUSTSEC-2026-0626 (Noise handshake rollback); snow 0.10.1 and later
+require Rust 1.87, and `Cargo.lock` is not committed, so the old MSRV kept every
+build on the vulnerable 0.10.0. `deny.toml` ignores RUSTSEC-2026-0620
+(curve25519-dalek AVX-512 backend) with its reason: no 4.x release is fixed,
+the backend is nightly-only for 4.x, and the fix needs aoIdents on dalek 5.1.
+At MSRV 1.87 clippy asks for `is_multiple_of` in eight places in `src/sim.rs`
+and `tests/release_docs.rs`; every divisor there is non-zero, so behaviour is
+unchanged.
+
 MSH-31 brings the written defaults, baseline table and public-parameter
 references in line with the code. The release notes now describe the pre-alpha,
 untagged state; no tags are created or moved. Two no-behavior Rust 1.85 cleanups

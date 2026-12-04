@@ -69,7 +69,7 @@ fn published_baseline_matches_readme_and_adr() {
 }
 
 fn rate_label(bytes_per_hour: u64) -> String {
-    if bytes_per_hour % (1024 * 1024) == 0 {
+    if bytes_per_hour.is_multiple_of(1024 * 1024) {
         format!("{} MiB/h", bytes_per_hour / (1024 * 1024))
     } else {
         format!("{} KiB/h", bytes_per_hour / 1024)
@@ -77,9 +77,9 @@ fn rate_label(bytes_per_hour: u64) -> String {
 }
 
 fn duration(ms: u64) -> String {
-    if ms % 3_600_000 == 0 {
+    if ms.is_multiple_of(3_600_000) {
         format!("{} h", ms / 3_600_000)
-    } else if ms % 60_000 == 0 {
+    } else if ms.is_multiple_of(60_000) {
         format!("{} min", ms / 60_000)
     } else {
         format!("{} s", ms / 1_000)

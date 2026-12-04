@@ -2552,7 +2552,7 @@ impl Simulation {
             Mobility::Static => {}
             Mobility::Scripted => self.apply_scripted_contacts(now_ms),
             Mobility::RandomWaypoint { every } | Mobility::Community { every } => {
-                if now_ms % every.as_millis().max(1) as u64 != 0 {
+                if !now_ms.is_multiple_of(every.as_millis().max(1) as u64) {
                     return;
                 }
                 let n = self.nodes.len() as u64;
@@ -2776,7 +2776,7 @@ impl Simulation {
                 weight,
             } => {
                 let round = weight.max(1) + 1;
-                if m % round == 0 {
+                if m.is_multiple_of(round) {
                     (flood.min(n - 1), false, None)
                 } else {
                     let honest = n - 1;
@@ -2789,7 +2789,7 @@ impl Simulation {
                 origin,
                 direct_every,
             } => {
-                if m % direct_every.max(1) == 0 {
+                if m.is_multiple_of(direct_every.max(1)) {
                     (m % n, false, None)
                 } else {
                     (origin.min(n - 1), true, None)
@@ -3082,13 +3082,13 @@ impl Simulation {
             }
             if self.injection.invalid_frames > 0
                 && step >= inject_at
-                && (step - inject_at) % inject_every == 0
+                && (step - inject_at).is_multiple_of(inject_every)
             {
                 self.inject_invalid();
             }
             self.pump(1);
             let now_ms = self.world.now().as_millis() as u64;
-            if inject_hints && now_ms % hint_every == 0 {
+            if inject_hints && now_ms.is_multiple_of(hint_every) {
                 self.inject_route_hints(now_ms);
             }
         }
