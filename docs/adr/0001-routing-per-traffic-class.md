@@ -207,7 +207,7 @@ The fixed report uses seed `1297304021` with no application traffic:
 | `presence-smallworld-50` | 1297304021 | true | 50 ms | 49/49 | 0 | 6036 / 1,557,288 |
 
 `cargo run --release --features sim --example presence_report` prints the exact
-CSV row and `tests/sim_presence.rs` locks the header, seed and row so a wire or
+CSV row and `tests/sim/presence.rs` locks the header, seed and row so a wire or
 timer change cannot pass unnoticed.
 
 ## MSH-13 implementation
@@ -375,7 +375,7 @@ populated. With seed `1297303584` on line-20, receipts purge all 206 copies and
 the slowest purge takes 1,550 ms; with seed `1297303752` on scripted-200,
 receipts purge all 1,341 copies and the slowest purge takes 1,750 ms. Both
 ablations retain their copies (`206` and `1,436`), so the purge is attributable
-to MSH-17. The regression gate `tests/sim_receipts.rs` requires zero remaining
+to MSH-17. The regression gate `tests/sim/receipts.rs` requires zero remaining
 copies and a purge latency below ten seconds.
 ## MSH-20 implementation
 
@@ -416,7 +416,7 @@ The fixed `directory-line-6` case (seed `1297304021`, static line, capacity 4,
 2,000 ms staleness, alternating 5,000 ms observation-time skew) peaks at four
 entries, records 24 expirations and 24 evictions, removes the last entry at
 4,000 ms and ends with zero live entries. The numbers are locked in
-`tests/sim_directory.rs`; no MSH-27 routing threshold changed because the
+`tests/sim/directory.rs`; no MSH-27 routing threshold changed because the
 directory path emits no radio traffic.
 
 ## Lifetime implementation (MSH-18)
@@ -517,7 +517,7 @@ tick (seed `1297304023`). Each receiver observes only the first in-flight
 frame and the newest pending replacement: six total receptions, at most two
 sequences at any node, maximum sequence 8, 12 transmissions. The chatty row
 (seed `1297304029`) accepts one of twelve attempts, emits no telemetry frame,
-and records no store copy. `tests/sim_telemetry.rs` locks both exact CSV rows.
+and records no store copy. `tests/sim/telemetry.rs` locks both exact CSV rows.
 
 ## MSH-23 implementation
 
@@ -572,7 +572,7 @@ burst). This is a remeasurement after rebasing onto MSH-22: the two-link floor k
 for chain relays makes each line relay forward once, replacing the old
 two-transmission expectation from the pre-MSH-19 tree. Reachability and the
 budget gate are unchanged; no published MSH-27 threshold was lowered. The exact
-CSV row and command are in the README; `tests/sim_channels.rs` locks the row, so
+CSV row and command are in the README; `tests/sim/channels.rs` locks the row, so
 reachability or budget regressions fail as exact changes. The four published
 MSH-27 rows are unchanged.
 ## MSH-25 implementation

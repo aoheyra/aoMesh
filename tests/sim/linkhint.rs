@@ -7,8 +7,6 @@
 //! plan differs. Delivery, latency and overhead are unchanged, so the measured
 //! effect is time-to-link in aoNetwork's real hint table.
 
-#![cfg(all(feature = "sim", not(miri)))]
-
 use ao_mesh::sim::{link_hint_scenarios, run};
 
 struct Expected {

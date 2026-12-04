@@ -7,8 +7,6 @@
 //! one origin under the default throttle, so only the first is accepted.
 //! Seeds are fixed in [`ao_mesh::sim::telemetry_scenarios`].
 
-#![cfg(all(feature = "sim", not(miri)))]
-
 use ao_mesh::sim::{run, telemetry_scenarios};
 
 #[test]

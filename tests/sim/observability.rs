@@ -8,8 +8,6 @@
 //! after FIX 38 scoped the two-link suppression floor to chain relays and
 //! Presence; delivery, store, sync and penalty counts are unchanged.
 
-#![cfg(all(feature = "sim", not(miri)))]
-
 use ao_mesh::{
     SeenConfig, SuppressionConfig,
     sim::{observability_scenarios, run_observability},

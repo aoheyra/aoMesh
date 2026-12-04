@@ -18,7 +18,7 @@ const PROTOCOL: &str = include_str!("../docs/protocol.md");
 const ROUTING_ADR: &str = include_str!("../docs/adr/0001-routing-per-traffic-class.md");
 const BASELINE_ADR: &str = include_str!("../docs/adr/simulator-baseline.md");
 const RELEASE_NOTES: &str = include_str!("../docs/release-notes.md");
-const BASELINE_GATE: &str = include_str!("sim_baseline.rs");
+const BASELINE_GATE: &str = include_str!("sim/baseline.rs");
 const LIB_RS: &str = include_str!("../src/lib.rs");
 
 const BASELINE_ROWS: [&str; 4] = [

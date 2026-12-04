@@ -7,6 +7,12 @@ match exactly (AGENTS.md, section 8).
 
 ## Unreleased
 
+The thirteen SimWorld regression gates move from separate `tests/sim_*.rs`
+binaries into one `tests/sim/` binary, one module per gate (#115). Seeds,
+scenarios, locked rows and thresholds are unchanged; `ao_mesh` is linked into
+one sim test binary instead of thirteen. The nightly gate now runs
+`cargo test --release --all-features --test sim baseline::`.
+
 Adopt aoIdents IDN-21 (curve25519-dalek 5.1, rand_core 0.10), which clears
 RUSTSEC-2026-0620 and RUSTSEC-2026-0626 for the whole tree. MSRV moves from
 1.85 to 1.87, the floor aoIdents now declares and the one snow 0.10.3 needs.

@@ -4,8 +4,6 @@
 //! with the fixed scenarios and seeds in [`ao_mesh::sim::baseline_scenarios`].
 //! Bounds are directional: an improvement passes, a regression fails.
 
-#![cfg(all(feature = "sim", not(miri)))]
-
 use ao_mesh::sim::{Metrics, baseline_scenarios, run};
 
 const EPS: f64 = 1e-9;

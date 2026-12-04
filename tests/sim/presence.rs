@@ -5,8 +5,6 @@
 //! the trickle timer, topology, capability gate or wire body must be reviewed
 //! and republished. This is the same row printed by `presence_report`.
 
-#![cfg(all(feature = "sim", not(miri)))]
-
 use ao_mesh::sim::{Metrics, presence_scenarios, run};
 
 const HEADER: &str = "scenario,seed,nodes,submitted,delivered,duplicate_deliveries,transmissions,receptions,send_failures,radio_bytes,mean_latency_ms,max_latency_ms,delivery_ratio,overhead,duplicate_ratio,peak_queued_bytes,links_after_settle,presence_converged,convergence_ms,learned_nodes_min,card_fetches,announcement_sends,announcement_bytes,steady_announcement_sends,steady_announcement_bytes";
