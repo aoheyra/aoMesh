@@ -103,7 +103,8 @@ comparable.
 unchanged. It prints delivery ratio, mean and maximum latency, overhead and
 duplicate ratio as CSV, then compares them with `benches/baseline.csv` and
 reports every metric that deviates more than 5 percent from its baseline
-(relative; absolute 0.05 where the baseline is zero). A deviation in the bad
+(relative; where the baseline is zero, an absolute 0.05 in the metric's own
+units). A deviation in the bad
 direction is a regression and makes the bench exit with status 1; a larger
 improvement is reported so it can be re-baselined in a reviewed change.
 `--record PATH` writes the measured rows in baseline format. Wall-clock time
@@ -127,7 +128,8 @@ the published table exactly:
 | `scripted-200` | 200 | 1297303752 | 100 / 100 | 1.0000 | 561 / 1200 | 34.5500 | 0.0000 |
 
 `tests/sim_bench.rs` checks that the baseline file parses, that its MSH-27
-rows match the table above in this ADR, that the suite reuses the MSH-27
+rows match the Published measurement table earlier in this ADR (the table
+just above repeats those rows), that the suite reuses the MSH-27
 scenarios unchanged, and that `bench-10` is deterministic and matches its
 row. The directional MSH-27 gate in `tests/sim_baseline.rs` is unchanged.
 

@@ -11,9 +11,13 @@
 //! reported; it is a regression when it moves in the bad direction (lower
 //! delivery, higher latency, overhead or duplicates) and an improvement
 //! otherwise. Where the baseline value is zero the relative deviation is
-//! undefined, so the absolute difference is used instead: every compared
-//! zero-able metric is a ratio in `[0, 1]`, where an absolute 0.05 is the
-//! natural reading of 5 percent.
+//! undefined, so the absolute difference is used instead, in the metric's
+//! own units: 0.05 for a ratio such as the duplicate ratio, but 0.05 ms of
+//! latency or 0.05 transmissions per delivery for those metrics, so any
+//! measurable increase over a zero latency or overhead baseline is a
+//! regression. Every compared value must be finite and non-negative; a row
+//! that is not is refused with [`BenchError::InvalidValue`] rather than
+//! compared.
 
 use crate::sim::Metrics;
 use std::fmt;
@@ -99,6 +103,8 @@ pub enum BenchError {
     MissingBaseline(String),
     /// Seed, node count or submissions differ: a different experiment.
     ScenarioMismatch(String),
+    /// A compared metric of the named scenario is negative or not finite.
+    InvalidValue(String),
 }
 
 impl fmt::Display for BenchError {
@@ -114,6 +120,7 @@ impl fmt::Display for BenchError {
                     "`{s}` seed, nodes or submissions differ from the baseline"
                 )
             }
+            Self::InvalidValue(s) => write!(f, "`{s}` has a negative or non-finite metric"),
         }
     }
 }
@@ -161,8 +168,13 @@ fn parse_row(line: &str) -> Option<BenchRow> {
     })
 }
 
+/// A metric value: finite and non-negative, or the line is malformed.
 fn finite(field: &str) -> Option<f64> {
-    field.parse::<f64>().ok().filter(|v| v.is_finite())
+    field.parse::<f64>().ok().filter(|v| valid(*v))
+}
+
+fn valid(v: f64) -> bool {
+    v.is_finite() && v >= 0.0
 }
 
 /// Which way a metric should move.
@@ -250,6 +262,9 @@ pub fn compare(baseline: &[BenchRow], measured: &[BenchRow]) -> Result<Vec<Devia
                 Better::Lower,
             ),
         ];
+        if metrics.iter().any(|(_, b, m, _)| !valid(*b) || !valid(*m)) {
+            return Err(BenchError::InvalidValue(got.scenario.clone()));
+        }
         for (metric, baseline, measured, better) in metrics {
             let deviation = if baseline == 0.0 {
                 measured - baseline
@@ -321,22 +336,67 @@ mod tests {
         assert!(d.iter().all(|d| !d.exceeds(DEFAULT_TOLERANCE)));
     }
 
+    fn deviations(baseline: &BenchRow, measured: &BenchRow) -> Vec<Deviation> {
+        match compare(
+            std::slice::from_ref(baseline),
+            std::slice::from_ref(measured),
+        ) {
+            Ok(d) => {
+                assert_eq!(d.len(), 5);
+                d
+            }
+            Err(e) => panic!("comparison failed: {e}"),
+        }
+    }
+
     #[test]
-    fn five_percent_boundary_and_direction() {
-        let b = [row("a", 0.8, 1000, 10.0, 0.0)];
-        // Exactly 5 percent worse is within tolerance; just past is not.
-        let at = [row("a", 0.76, 1050, 10.5, 0.05)];
-        let d = compare(&b, &at).unwrap_or_default();
-        assert!(d.iter().all(|d| !d.is_regression(DEFAULT_TOLERANCE + 1e-9)));
-        let past = [row("a", 0.75, 1051, 10.51, 0.06)];
-        let d = compare(&b, &past).unwrap_or_default();
-        assert_eq!(d.len(), 5);
-        assert!(d.iter().all(|d| d.is_regression(DEFAULT_TOLERANCE)));
+    fn exact_boundary_is_not_a_regression() {
+        // A zero duplicate-ratio baseline makes the deviation the measured
+        // value itself, so the boundary is exactly DEFAULT_TOLERANCE with
+        // no floating-point rounding and no padding.
+        let b = row("a", 0.5, 100, 10.0, 0.0);
+        let at = row("a", 0.5, 100, 10.0, DEFAULT_TOLERANCE);
+        let d = deviations(&b, &at);
+        let dup = &d[4];
+        assert_eq!(dup.metric, "duplicate_ratio");
+        assert_eq!(dup.deviation, DEFAULT_TOLERANCE);
+        assert!(!dup.exceeds(DEFAULT_TOLERANCE));
+        assert!(!dup.is_regression(DEFAULT_TOLERANCE));
+        assert!(d.iter().all(|d| !d.is_regression(DEFAULT_TOLERANCE)));
+    }
+
+    #[test]
+    fn past_boundary_and_direction() {
+        let b = row("a", 0.8, 1000, 10.0, 0.0);
+        let past = row("a", 0.75, 1051, 10.51, 0.06);
+        assert!(
+            deviations(&b, &past)
+                .iter()
+                .all(|d| d.is_regression(DEFAULT_TOLERANCE))
+        );
         // Large improvements are reported but are not regressions.
-        let better = [row("a", 0.9, 500, 5.0, 0.0)];
-        let d = compare(&b, &better).unwrap_or_default();
+        let better = row("a", 0.9, 500, 5.0, 0.0);
+        let d = deviations(&b, &better);
         assert!(d.iter().any(|d| d.exceeds(DEFAULT_TOLERANCE)));
         assert!(d.iter().all(|d| !d.is_regression(DEFAULT_TOLERANCE)));
+    }
+
+    #[test]
+    fn negative_and_non_finite_values_are_refused() {
+        let neg = format!("{CSV_HEADER}\na,1,2,3,4,-0.5,6,7,8,0");
+        assert_eq!(parse_baseline(&neg), Err(BenchError::Line(2)));
+        let b = [row("a", 0.5, 100, 10.0, 0.0)];
+        for bad in [f64::NAN, f64::INFINITY, -1.0] {
+            let mut m = row("a", 0.5, 100, 10.0, 0.0);
+            m.overhead = bad;
+            assert_eq!(compare(&b, &[m]), Err(BenchError::InvalidValue("a".into())));
+            let mut base = row("a", 0.5, 100, 10.0, 0.0);
+            base.delivery_ratio = bad;
+            assert_eq!(
+                compare(&[base], &b),
+                Err(BenchError::InvalidValue("a".into()))
+            );
+        }
     }
 
     #[test]

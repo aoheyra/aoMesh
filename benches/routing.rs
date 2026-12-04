@@ -38,7 +38,10 @@ fn bench() -> Result<bool, Box<dyn std::error::Error>> {
     let record = args
         .iter()
         .position(|a| a == "--record")
-        .map(|i| args.get(i + 1).cloned().ok_or("--record needs a path"))
+        .map(|i| match args.get(i + 1) {
+            Some(path) if !path.starts_with('-') => Ok(path.clone()),
+            _ => Err("--record needs a path that is not an option"),
+        })
         .transpose()?;
 
     let baseline = parse_baseline(BASELINE)?;
