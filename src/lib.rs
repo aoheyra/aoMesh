@@ -47,6 +47,8 @@
 
 #[cfg(feature = "adapter")]
 pub mod adapter;
+#[cfg(feature = "sim")]
+pub mod bench;
 pub mod budget;
 pub mod channel;
 mod deliver;

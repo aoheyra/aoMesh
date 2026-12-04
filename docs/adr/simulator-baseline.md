@@ -96,6 +96,43 @@ row; `cargo run --release --features sim --example presence_report` reproduces
 it. Presence is disabled in all four baseline scenarios, so their rows stay
 comparable.
 
+## Benchmark suite (issue 109)
+
+`cargo bench --features sim --bench routing` runs `bench_scenarios()`: a new
+10-node scenario plus the MSH-27 `waypoint-50` and `scripted-200` scenarios,
+unchanged. It prints delivery ratio, mean and maximum latency, overhead and
+duplicate ratio as CSV, then compares them with `benches/baseline.csv` and
+reports every metric that deviates more than 5 percent from its baseline
+(relative; where the baseline is zero, an absolute 0.05 in the metric's own
+units). A deviation in the bad
+direction is a regression and makes the bench exit with status 1; a larger
+improvement is reported so it can be re-baselined in a reviewed change.
+`--record PATH` writes the measured rows in baseline format. Wall-clock time
+per scenario is printed for information only and never compared.
+
+`bench-10` uses seed `1297303562` (`"MSH\0"` plus the node count, fixed
+before the first run), 10 nodes on a sparse random graph with random-waypoint
+mobility every 5 s, 30 s settle and 30 s run, 20 Balanced Direct messages of
+128 bytes, budgets and suppression on, spray, receipts and hints off. Most
+pairs are only reachable when mobility closes a gap, so it measures the
+low-density end that the larger rows do not. aoNetwork's `SimWorld` has no
+lossy-link model, so link quality varies only through topology and mobility.
+
+Recorded baseline, release profile, stable Rust; the two MSH-27 rows reproduce
+the published table exactly:
+
+| Scenario | Nodes | Seed | Delivered / submitted | Delivery ratio | Mean / max latency (ms) | Overhead | Duplicate ratio |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `bench-10` | 10 | 1297303562 | 6 / 20 | 0.3000 | 175 / 300 | 14.6667 | 0.0000 |
+| `waypoint-50` | 50 | 1297303632 | 31 / 50 | 0.6200 | 551 / 1200 | 125.7742 | 0.0000 |
+| `scripted-200` | 200 | 1297303752 | 100 / 100 | 1.0000 | 561 / 1200 | 34.5500 | 0.0000 |
+
+`tests/sim_bench.rs` checks that the baseline file parses, that its MSH-27
+rows match the Published measurement table earlier in this ADR (the table
+just above repeats those rows), that the suite reuses the MSH-27
+scenarios unchanged, and that `bench-10` is deterministic and matches its
+row. The directional MSH-27 gate in `tests/sim_baseline.rs` is unchanged.
+
 ## Consequences
 
 - Any routing, codec or adapter change that affects these numbers must be

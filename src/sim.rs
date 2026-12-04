@@ -39,7 +39,7 @@ use ao_network::{
     SimWorld,
 };
 use rand::{SeedableRng as SeedableRng09, rngs::StdRng as EngineRng};
-use rand08::{SeedableRng as SeedableRng08, rngs::StdRng as SealRng};
+use rand010::{SeedableRng as SeedableRng010, rngs::StdRng as SealRng};
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::task::{Context, Poll, Waker};
 use std::time::Duration;
@@ -751,6 +751,56 @@ pub fn baseline_scenarios() -> Vec<Scenario> {
             restart: None,
         },
     ]
+}
+
+/// Seed of the 10-node bench scenario: `"MSH\0"` as a big-endian `u32`
+/// plus the node count, the convention the MSH-27 seeds follow loosely. It
+/// was fixed before the first run and never searched.
+pub const BENCH_10_SEED: u64 = 0x4D53_4800 + 10;
+
+/// The routing benchmark suite (issue 109): 10, 50 and 200 nodes.
+///
+/// The 50-node and 200-node rows are the MSH-27 `waypoint-50` and
+/// `scripted-200` scenarios, unchanged, so the bench measures exactly what
+/// the published baseline measured. The 10-node row is new: a sparse random
+/// graph under random-waypoint mobility, where most delivery depends on the
+/// mobility closing gaps. aoNetwork's `SimWorld` has no lossy-link model, so
+/// link quality varies only through topology and mobility here.
+///
+/// `benches/routing.rs` runs these and compares them with
+/// `benches/baseline.csv` through [`crate::bench::compare`].
+pub fn bench_scenarios() -> Vec<Scenario> {
+    let mut msh27 = baseline_scenarios();
+    let scripted = msh27.pop();
+    let mut scenarios = vec![Scenario {
+        name: "bench-10",
+        seed: BENCH_10_SEED,
+        nodes: 10,
+        topology: Topology::Random,
+        mobility: Mobility::RandomWaypoint {
+            every: Duration::from_secs(5),
+        },
+        settle: Duration::from_secs(30),
+        run: Duration::from_secs(30),
+        messages: 20,
+        payload_len: 128,
+        traffic: Traffic::Balanced,
+        enforce_budgets: true,
+        enforce_suppression: true,
+        spray: false,
+        receipts: false,
+        route_hint: RouteHintMode::Off,
+        link_hints: None,
+        suppression: SuppressionConfig::default(),
+        presence: false,
+        presence_config: PresenceConfig::default(),
+        directory: None,
+        telemetry: TelemetryConfig::default(),
+        restart: None,
+    }];
+    scenarios.extend(msh27.into_iter().filter(|s| s.name == "waypoint-50"));
+    scenarios.extend(scripted);
+    scenarios
 }
 
 /// MSH-10's fixed flood case: one origin sends as many oversized messages
@@ -2552,7 +2602,7 @@ impl Simulation {
             Mobility::Static => {}
             Mobility::Scripted => self.apply_scripted_contacts(now_ms),
             Mobility::RandomWaypoint { every } | Mobility::Community { every } => {
-                if now_ms % every.as_millis().max(1) as u64 != 0 {
+                if !now_ms.is_multiple_of(every.as_millis().max(1) as u64) {
                     return;
                 }
                 let n = self.nodes.len() as u64;
@@ -2776,7 +2826,7 @@ impl Simulation {
                 weight,
             } => {
                 let round = weight.max(1) + 1;
-                if m % round == 0 {
+                if m.is_multiple_of(round) {
                     (flood.min(n - 1), false, None)
                 } else {
                     let honest = n - 1;
@@ -2789,7 +2839,7 @@ impl Simulation {
                 origin,
                 direct_every,
             } => {
-                if m % direct_every.max(1) == 0 {
+                if m.is_multiple_of(direct_every.max(1)) {
                     (m % n, false, None)
                 } else {
                     (origin.min(n - 1), true, None)
@@ -3082,13 +3132,13 @@ impl Simulation {
             }
             if self.injection.invalid_frames > 0
                 && step >= inject_at
-                && (step - inject_at) % inject_every == 0
+                && (step - inject_at).is_multiple_of(inject_every)
             {
                 self.inject_invalid();
             }
             self.pump(1);
             let now_ms = self.world.now().as_millis() as u64;
-            if inject_hints && now_ms % hint_every == 0 {
+            if inject_hints && now_ms.is_multiple_of(hint_every) {
                 self.inject_route_hints(now_ms);
             }
         }
@@ -3382,7 +3432,7 @@ fn ring_position(i: usize, n: usize, side: i64) -> (i64, i64) {
 
 /// The sender-side seal recipe from ADR-0005, used by the simulator and
 /// available to hosts that need to build a sealed Direct payload.
-fn seal_delivery<R: rand08::RngCore + rand08::CryptoRng>(
+fn seal_delivery<R: rand010::CryptoRng>(
     rng: &mut R,
     sender: &Identity,
     recipient: &Identity,

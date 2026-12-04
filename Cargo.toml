@@ -2,8 +2,10 @@
 name = "ao_mesh"
 version = "0.1.0"
 edition = "2024"
-# MSRV: edition 2024 requires Rust 1.85+. Bump deliberately, never silently.
-rust-version = "1.85"
+# MSRV: edition 2024 requires Rust 1.85+. Raised to 1.87 so the resolver can
+# pick snow >= 0.10.1 (via ao_idents), which fixes RUSTSEC-2026-0620 and
+# RUSTSEC-2026-0626 and itself requires Rust 1.87. Bump deliberately, never silently.
+rust-version = "1.87"
 description = "Routing and store-and-forward engine for the aoheyra mesh: sans-IO packet forwarding, flood control, store and sync"
 repository = "https://github.com/aoheyra/aoMesh"
 readme = "README.md"
@@ -16,13 +18,14 @@ categories = ["network-programming"]
 adapter = []
 # Deterministic SimWorld scenarios and the CSV metrics report (MSH-27).
 # The simulator is host-side tooling, never part of the sans-IO core.
-sim = ["adapter", "rand08", "rand"]
+sim = ["adapter", "rand010", "rand"]
 
 [dependencies]
 rand_core = "0.9"
-# aoIdents seals under rand_core 0.6; the simulator needs a deterministic
-# CSPRNG on that trait line. Production callers pass their own CSPRNG.
-rand08 = { package = "rand", version = "0.8", optional = true }
+# aoIdents seals under rand_core 0.10 (IDN-21); the simulator needs a
+# deterministic CSPRNG on that trait line. Production callers pass their
+# own CSPRNG.
+rand010 = { package = "rand", version = "0.10", default-features = false, features = ["std_rng"], optional = true }
 # The engine is on rand_core 0.9; rand 0.9 supplies its seeded StdRng.
 # The dev-dependency below uses the same package and version.
 rand = { version = "0.9", optional = true }
@@ -40,14 +43,20 @@ blake3 = "1"
 
 [dev-dependencies]
 rand = "0.9"
-# aoIdents' sealing API is bounded by rand_core 0.6, the trait line
-# rand 0.8 implements; dev-only, for the deterministic test streams
+# aoIdents' sealing API is bounded by rand_core 0.10 (IDN-21), the trait
+# line rand 0.10 implements; dev-only, for the deterministic test streams
 # `SealedMessage::seal` draws its ephemeral from. Production callers
 # pass their own CSPRNG.
-rand08 = { package = "rand", version = "0.8" }
+rand010 = { package = "rand", version = "0.10", default-features = false, features = ["std_rng"] }
 # Property tests for the packet codec (MSH-03 round-trips and
 # never-panics); same pin as aoNetwork, MIT/Apache-2.0.
 proptest = { version = "1.8", default-features = false, features = ["std"] }
+
+# Routing benchmark suite and MSH-27 baseline comparison (issue 109).
+[[bench]]
+name = "routing"
+harness = false
+required-features = ["sim"]
 
 [[example]]
 name = "mesh_adapter"
