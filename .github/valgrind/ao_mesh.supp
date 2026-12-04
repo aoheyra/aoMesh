@@ -1,0 +1,15 @@
+# Valgrind suppressions for the ao_mesh test suite (#120).
+#
+# Each entry must name the false positive it hides and why it is not a bug in
+# ao_mesh. Generate a candidate with `--gen-suppressions=all`, keep the
+# narrowest frame list that matches, and never suppress a frame inside
+# ao_mesh itself: an error there is a real bug.
+#
+# Rust's standard library keeps a few allocations alive for the life of the
+# process (thread-local destructor lists, the stdout buffer, the test
+# harness's thread pool). Valgrind reports them as "still reachable" or
+# "possibly lost", never "definitely lost", and valgrind.sh fails only on
+# definite leaks and memory errors, so they need no entry here.
+#
+# No suppression has been needed so far: Memcheck reported no error and no
+# definite leak on any non-sim test binary when this file was added.

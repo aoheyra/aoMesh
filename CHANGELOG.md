@@ -27,6 +27,16 @@ reordered, that lists a scenario twice or holds a non-finite value is rejected.
 merged profile as an artifact (#119). It also rebuilds with the profile and
 checks the workload's metrics row is unchanged. See `docs/pgo.md`.
 
+`.github/workflows/valgrind.yml` (weekly and on dispatch) runs
+`.github/scripts/valgrind.sh` (#120): every integration test binary except the
+long sim gates under Memcheck, failing on any memory error or definite leak,
+and Callgrind profiles with annotated reports for the engine tests and the
+MSH-27 baseline gate, all uploaded as the `ao_mesh-valgrind` artifact. A
+failed build, a failing test, a missing `engine` or `sim` target or a Callgrind
+filter that selects no test fails the run; logs are uploaded whenever the
+script ran. Known false positives go in `.github/valgrind/ao_mesh.supp`; none
+is needed today.
+
 Adopt aoIdents IDN-21 (curve25519-dalek 5.1, rand_core 0.10), which clears
 RUSTSEC-2026-0620 and RUSTSEC-2026-0626 for the whole tree. MSRV moves from
 1.85 to 1.87, the floor aoIdents now declares and the one snow 0.10.3 needs.
