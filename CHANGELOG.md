@@ -22,6 +22,11 @@ equal the published MSH-27 baseline. A baseline whose header is missing or
 reordered, that lists a scenario twice or holds a non-finite value is rejected.
 `--write-baseline` re-records the file.
 
+`.github/workflows/pgo.yml` collects profile-guided optimisation data from
+`examples/pgo_workload.rs` (MSH-27 `waypoint-50`) weekly and publishes the
+merged profile as an artifact (#119). It also rebuilds with the profile and
+checks the workload's metrics row is unchanged. See `docs/pgo.md`.
+
 Adopt aoIdents IDN-21 (curve25519-dalek 5.1, rand_core 0.10), which clears
 RUSTSEC-2026-0620 and RUSTSEC-2026-0626 for the whole tree. MSRV moves from
 1.85 to 1.87, the floor aoIdents now declares and the one snow 0.10.3 needs.
