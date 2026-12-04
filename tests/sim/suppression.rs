@@ -1,8 +1,6 @@
 //! MSH-11 simulation evidence: suppression cuts flood transmissions without
 //! moving the MSH-27 delivery ratio.
 
-#![cfg(all(feature = "sim", not(miri)))]
-
 use ao_mesh::sim::{run, suppression_scenarios};
 
 #[test]

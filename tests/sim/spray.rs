@@ -4,8 +4,6 @@
 //! with the fixed seeds in [`ao_mesh::sim::spray_scenarios`]. The paired rows
 //! share topology, mobility, traffic and budgets; only the spray bit differs.
 
-#![cfg(all(feature = "sim", not(miri)))]
-
 use ao_mesh::sim::{Metrics, run, spray_scenarios};
 
 struct Expected {

@@ -8,8 +8,6 @@
 //! observations, so the fresh-path count in the hint-off row is the honest
 //! baseline for the two hint-on rows.
 
-#![cfg(all(feature = "sim", not(miri)))]
-
 use ao_mesh::sim::{route_hint_scenarios, run};
 
 struct Expected {

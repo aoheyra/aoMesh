@@ -3,7 +3,7 @@
 //! The columns are outside the published MSH-27 radio schema because they
 //! measure local channel delivery and the Broadcast allowance, not general
 //! forwarding. Both the fixed seed and the exact row are asserted in
-//! `tests/sim_channels.rs`.
+//! `tests/sim/channels.rs`.
 
 use ao_mesh::sim::{channel_scenarios, run};
 use std::env;

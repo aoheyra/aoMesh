@@ -18,7 +18,7 @@
 //!    bytes.
 //!
 //! The report is one CSV row per scenario. `examples/sim_report` writes it
-//! and `tests/sim_baseline.rs` enforces the published numbers. Per-origin
+//! and `tests/sim/baseline.rs` enforces the published numbers. Per-origin
 //! delivery counts are kept off the CSV for the MSH-10 flood test.
 
 use crate::directory::{DirectoryConfig, NodeObservation};
@@ -966,7 +966,7 @@ pub struct ObservabilityScenario {
 /// Mixed Broadcast/Direct traffic fills the suppression and dedupe counters,
 /// spray populates host stores and starts anti-entropy contacts for sync
 /// bytes, and a scripted malformed-frame neighbour exercises penalties. The
-/// seed and injection schedule are fixed; `tests/sim_observability.rs` locks
+/// seed and injection schedule are fixed; `tests/sim/observability.rs` locks
 /// the resulting numbers.
 pub fn observability_scenarios() -> Vec<ObservabilityScenario> {
     vec![ObservabilityScenario {

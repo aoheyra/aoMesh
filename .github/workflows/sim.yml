@@ -26,7 +26,7 @@ jobs:
       - name: write CSV report
         run: cargo run --release --features sim --example sim_report -- baselines.csv
       - name: enforce thresholds
-        run: cargo test --release --all-features --test sim_baseline
+        run: 'cargo test --release --all-features --test sim baseline::'
       - name: upload report
         if: always()
         uses: actions/upload-artifact@v4

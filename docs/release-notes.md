@@ -55,7 +55,7 @@ Reproduced from the current source with:
 
 ```text
 cargo run --release --features sim --example sim_report -- baselines.csv
-cargo test --release --all-features --test sim_baseline
+cargo test --release --all-features --test sim baseline::
 ```
 
 Release profile, toolchain `cargo +1.85`, fixed seeds from
@@ -69,7 +69,7 @@ Release profile, toolchain `cargo +1.85`, fixed seeds from
 | `scripted-200` | 1297303752 | 100 / 100 | 1.0000 | 34.5500 | 561 / 1200 | 1850727 | 6600 |
 
 All rows have zero send failures and zero duplicate deliveries. The measured
-line-20 mean latency is 727 ms; the directional gate in `tests/sim_baseline.rs`
+line-20 mean latency is 727 ms; the directional gate in `tests/sim/baseline.rs`
 keeps its existing 730 ms ceiling and was not lowered to match the row. The
 table is published in `docs/adr/simulator-baseline.md` and here;
 `tests/release_docs.rs` checks both copies against the code defaults and the

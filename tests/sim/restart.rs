@@ -4,8 +4,6 @@
 //! Both rows use the same fixed seed and differ only in the `restore` bit, so
 //! the replay delta is attributable to the snapshot rather than the topology.
 
-#![cfg(all(feature = "sim", not(miri)))]
-
 use ao_mesh::sim::{restart_scenarios, run};
 
 struct Expected {

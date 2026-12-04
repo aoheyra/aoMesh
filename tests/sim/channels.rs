@@ -2,8 +2,6 @@
 //! channel message, and the envelope traffic stays inside the Broadcast
 //! allowance. The row is exact so CI detects any reachability regression.
 
-#![cfg(all(feature = "sim", not(miri)))]
-
 use ao_mesh::sim::{Metrics, Traffic, channel_scenarios, run};
 
 // MSH-19 raised suppression's effective floor to two distinct sending links,

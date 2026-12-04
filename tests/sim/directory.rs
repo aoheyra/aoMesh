@@ -5,8 +5,6 @@
 //! No MSH-27 threshold is lowered or changed here: the directory path is
 //! additive and emits no radio traffic.
 
-#![cfg(all(feature = "sim", not(miri)))]
-
 use ao_mesh::sim::{directory_scenarios, run};
 
 #[test]

@@ -7,8 +7,6 @@
 //! 27,958 to 27,926 transmissions when MSH-19 floored suppression at two
 //! distinct sending links; delivery, receipts, purges and latency are unchanged.
 
-#![cfg(all(feature = "sim", not(miri)))]
-
 use ao_mesh::sim::{receipt_scenarios, run};
 
 struct Expected {
