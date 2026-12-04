@@ -1,0 +1,67 @@
+name: PGO profile
+
+# Collects profile-guided optimisation data for ao_mesh from the
+# representative workload in examples/pgo_workload.rs (MSH-27 waypoint-50,
+# 50 nodes, 2,400 tick-driven steps) and publishes the merged profile as an
+# artifact (#119). It then rebuilds with the profile and checks the optimised
+# workload prints exactly the instrumented run's metrics row. The profile is
+# only valid for the rustc version recorded next to it; see docs/pgo.md.
+on:
+  schedule:
+    # 04:23 UTC every Monday.
+    - cron: '23 4 * * 1'
+  workflow_dispatch:
+
+env:
+  CARGO_TERM_COLOR: always
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aoheyra/aoMesh-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  profile:
+    if: github.repository == 'aoheyra/aoMesh'
+    name: Collect PGO profile
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: checkout
+        uses: actions/checkout@v7
+      - name: install rust stable
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: llvm-tools-preview
+      - name: build the instrumented workload
+        env:
+          RUSTFLAGS: -Cprofile-generate=${{ runner.temp }}/pgo-raw
+          CARGO_TARGET_DIR: target/pgo-generate
+        run: cargo build --release --features sim --example pgo_workload
+      - name: run the workload
+        run: target/pgo-generate/release/examples/pgo_workload | tee "$RUNNER_TEMP/instrumented.csv"
+      - name: merge the raw profiles
+        run: |
+          set -euo pipefail
+          profdata="$(rustc --print sysroot)/lib/rustlib/$(rustc -vV | sed -n 's/^host: //p')/bin/llvm-profdata"
+          mkdir -p pgo
+          "$profdata" merge -o pgo/ao_mesh.profdata "$RUNNER_TEMP"/pgo-raw/*.profraw
+          rustc -vV > pgo/rustc-version.txt
+          cp "$RUNNER_TEMP/instrumented.csv" pgo/workload.csv
+      - name: build with the profile and check the workload is unchanged
+        env:
+          RUSTFLAGS: -Cprofile-use=${{ github.workspace }}/pgo/ao_mesh.profdata -Cllvm-args=-pgo-warn-missing-function
+          CARGO_TARGET_DIR: target/pgo-use
+        run: |
+          set -euo pipefail
+          cargo build --release --features sim --example pgo_workload
+          target/pgo-use/release/examples/pgo_workload > "$RUNNER_TEMP/optimised.csv"
+          diff "$RUNNER_TEMP/instrumented.csv" "$RUNNER_TEMP/optimised.csv"
+      - name: upload profile
+        uses: actions/upload-artifact@v4
+        with:
+          name: ao_mesh-pgo
+          path: pgo/
+          if-no-files-found: error

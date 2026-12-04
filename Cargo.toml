@@ -111,3 +111,8 @@ required-features = ["sim"]
 [[example]]
 name = "linkhint_report"
 required-features = ["sim"]
+
+# Representative workload for profile-guided optimisation (#119).
+[[example]]
+name = "pgo_workload"
+required-features = ["sim"]
