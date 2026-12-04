@@ -3,6 +3,8 @@
 //! The baseline and parameter tables are copied into several documents. This
 //! test compares those copies with the public defaults and the fixed-seed
 //! gate, so a stale table fails `cargo test` rather than shipping in docs.
+//! The README is a scope summary that points to the routing ADR and does not
+//! carry these tables; the baseline ADR and the release notes do.
 
 use ao_mesh::expiry::LifetimePolicy;
 use ao_mesh::store::StoreLimits;
@@ -26,13 +28,6 @@ const BASELINE_ROWS: [&str; 4] = [
     "| `scripted-200` | 1297303752 | 100 / 100 | 1.0000 | 34.5500 | 561 / 1200 | 1850727 | 6600 |",
 ];
 
-const README_BASELINE_ROWS: [&str; 4] = [
-    "| `line-20` | 20 | 1297303584 | 20 / 20 | 1.0000 | 9.6500 | 727 / 1200 | 102065 | 550 |",
-    "| `waypoint-50` | 50 | 1297303632 | 31 / 50 | 0.6200 | 125.7742 | 551 / 1200 | 2080893 | 12375 |",
-    "| `community-100` | 100 | 1297303652 | 75 / 80 | 0.9375 | 328.7067 | 676 / 1200 | 13031341 | 33290 |",
-    "| `scripted-200` | 200 | 1297303752 | 100 / 100 | 1.0000 | 34.5500 | 561 / 1200 | 1850727 | 6600 |",
-];
-
 const GATE_FACTS: [&str; 8] = [
     "seed: 1_297_303_584,",
     "seed: 1_297_303_632,",
@@ -45,18 +40,14 @@ const GATE_FACTS: [&str; 8] = [
 ];
 
 #[test]
-fn published_baseline_matches_readme_and_adr() {
-    for (row, readme_row) in BASELINE_ROWS.iter().zip(README_BASELINE_ROWS) {
+fn published_baseline_matches_adr_and_release_notes() {
+    for row in BASELINE_ROWS {
         assert!(
-            README.contains(readme_row),
-            "README is missing `{readme_row}`"
-        );
-        assert!(
-            BASELINE_ADR.contains(*row),
+            BASELINE_ADR.contains(row),
             "baseline ADR is missing `{row}`"
         );
         assert!(
-            RELEASE_NOTES.contains(*row),
+            RELEASE_NOTES.contains(row),
             "release notes are missing `{row}`"
         );
     }
@@ -134,7 +125,7 @@ fn routing_defaults_match_adr_table() {
 #[test]
 fn untagged_sibling_seam_and_fuzz_location_are_documented() {
     assert!(CHANGELOG.contains("no tagged releases yet"));
-    assert!(README.contains("pre-alpha and untagged"));
+    assert!(README.contains("no tags are cut here"));
     assert!(RELEASE_NOTES.contains("uncommitted Cargo config"));
     assert!(PROTOCOL.contains("release-notes.md"));
 
